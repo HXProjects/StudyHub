@@ -1,0 +1,50 @@
+@implements IAsyncDisposable
+@using System.Timers
+@using StudyHub.Web.Components
+
+<div class="timer-container">
+    <div class="timer-display">
+        <div class="timer-value">@FormatTime(ElapsedTime)</div>
+        <div class="timer-label">Elapsed Time</div>
+    </div>
+    
+    <div class="timer-controls">
+        @if (!IsRunning && !IsPaused)
+        {
+            <button class="btn btn-success btn-timer" @onclick="Start" title="Start timer">
+                <span class="timer-icon">▶</span>
+            </button>
+        }
+        else if (IsRunning)
+        {
+            <button class="btn btn-warning btn-timer" @onclick="Pause" title="Pause timer">
+                <span class="timer-icon">⏸</span>
+            </button>
+        }
+        else if (IsPaused)
+        {
+            <button class="btn btn-success btn-timer" @onclick="Resume" title="Resume timer">
+                <span class="timer-icon">▶</span>
+            </button>
+        }
+        <button class="btn btn-danger btn-timer" @onclick="Stop" title="Stop timer">
+            <span class="timer-icon">⏹</span>
+        </button>
+        <button class="btn btn-secondary btn-timer" @onclick="Reset" title="Reset timer">
+            <span class="timer-icon">↻</span>
+        </button>
+    </div>
+
+    @if (ShowEstimated)
+    {
+        <div class="timer-estimated">
+            <div class="estimated-label">Estimated</div>
+            <div class="estimated-value">@FormatTime(EstimatedTime)</div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: @GetProgressPercentage()%"></div>
+            </div>
+        </div>
+    }
+</div>
+
+

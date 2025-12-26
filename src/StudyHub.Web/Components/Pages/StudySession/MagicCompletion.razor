@@ -1,0 +1,67 @@
+@rendermode InteractiveServer
+
+@if (showCelebration)
+{
+    <div class="celebration-particles" aria-hidden="true">
+        @foreach (var particle in celebrationParticles)
+        {
+            <div class="celebration-particle @(particle.IsStar ? "star" : "")" 
+                 style="left: @particle.X%; top: @particle.Y%; --duration: @particle.Duration;">
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter]
+    public EventCallback<int> OnItemCompleted { get; set; }
+
+    private bool showCelebration = false;
+    private List<CelebrationParticle> celebrationParticles = new();
+
+    protected override void OnInitialized()
+    {
+        // Listen for completion events via event handler in parent
+    }
+
+    public async Task TriggerCelebration()
+    {
+        showCelebration = true;
+        GenerateParticles();
+        await InvokeAsync(StateHasChanged);
+
+        // Hide after animation completes (1.2s)
+        await Task.Delay(1200);
+        showCelebration = false;
+        celebrationParticles.Clear();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void GenerateParticles()
+    {
+        celebrationParticles.Clear();
+        var random = new Random();
+
+        // Generate 8-12 celebration particles (small for mobile-friendly)
+        int particleCount = 10;
+
+        for (int i = 0; i < particleCount; i++)
+        {
+            celebrationParticles.Add(new CelebrationParticle
+            {
+                X = random.Next(10, 90),
+                Y = random.Next(20, 60),
+                Duration = 1.0 + (random.Next(0, 30) / 100.0), // 1.0s - 1.3s
+                IsStar = i % 3 == 0 // Every 3rd particle is a star
+            });
+        }
+    }
+
+    private class CelebrationParticle
+    {
+        public int X { get; set; } // X position as percentage
+        public int Y { get; set; } // Y position as percentage
+        public double Duration { get; set; } // Animation duration in seconds
+        public bool IsStar { get; set; } // Whether it's a star shape
+    }
+}

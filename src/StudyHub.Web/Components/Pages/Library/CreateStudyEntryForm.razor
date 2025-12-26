@@ -1,0 +1,64 @@
+@using Microsoft.AspNetCore.Components.Forms
+@using StudyHub.Domain.Repetition
+@using LearningHub.Services
+@using Microsoft.AspNetCore.Components
+
+<EditForm Model="newEntry" OnValidSubmit="HandleSubmit" class="form-inline">
+    <DataAnnotationsValidator />
+    <ValidationSummary class="alert alert-danger" />
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label for="category" class="form-label">Category</label>
+            <InputText id="category" @bind-Value="newEntry.Category" class="form-control" placeholder="e.g., AWS" />
+            <ValidationMessage For="() => newEntry.Category" />
+        </div>
+        <div class="col-md-6">
+            <label for="topic" class="form-label">Topic</label>
+            <InputText id="topic" @bind-Value="newEntry.Topic" class="form-control" placeholder="e.g., EC2 Instances" />
+            <ValidationMessage For="() => newEntry.Topic" />
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label for="unit" class="form-label">Unit</label>
+            <InputText id="unit" @bind-Value="newEntry.Unit" class="form-control" placeholder="e.g., Section 1" />
+            <ValidationMessage For="() => newEntry.Unit" />
+        </div>
+        <div class="col-md-6">
+            <label for="startDate" class="form-label">Start Date</label>
+            <InputDate id="startDate" @bind-Value="newEntry.StartDate" class="form-control" />
+            <ValidationMessage For="() => newEntry.StartDate" />
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label for="estimated" class="form-label">Estimated Duration (HH:mm:ss)</label>
+            <InputText id="estimated" @bind-Value="estimatedTime" class="form-control" placeholder="00:30:00" />
+        </div>
+        <div class="col-md-6">
+            <label for="actual" class="form-label">Actual Duration (HH:mm:ss)</label>
+            <InputText id="actual" @bind-Value="actualTime" class="form-control" placeholder="00:30:00" />
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label for="content" class="form-label">Content/Notes</label>
+        <InputTextArea id="content" @bind-Value="newEntry.Content" class="form-control" rows="6" placeholder="Enter your study notes..."></InputTextArea>
+        <ValidationMessage For="() => newEntry.Content" />
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-success" disabled="@isSubmitting">Create Entry</button>
+        <button type="button" class="btn btn-secondary" @onclick="OnCancel">Cancel</button>
+    </div>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger mt-3">@errorMessage</div>
+    }
+</EditForm>
+
+

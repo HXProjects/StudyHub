@@ -1,0 +1,191 @@
+@page "/studysession"
+@rendermode InteractiveServer
+@using StudyHub.Domain.Repetition
+@using LearningHub.Services
+@using StudyHub.Web.Components
+
+<!-- Confirmation Modal -->
+<ConfirmCompleteModal 
+    IsVisible="@showCompleteModal"
+    OriginalElapsedTime="@originalElapsedTime"
+    AdjustedTime="@adjustedTime"
+    OnConfirm="@OnConfirmComplete"
+    OnCancel="@OnCancelComplete"
+    OnAdjustTime="@OnAdjustTime" />
+
+<!-- Magic Completion Celebration Particles -->
+<MagicCompletion @ref="magicCompletionComponent" />
+
+<div class="study-session-container">
+    <!-- Header -->
+    <div class="session-header">
+        <div class="header-top">
+            <h1>Today's Study Session</h1>
+        </div>
+        <div class="session-stats">
+            <div class="stat-item">
+                <span class="stat-label">Items Today</span>
+                <span class="stat-value">@entriesToStudy.Count</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Completed</span>
+                <span class="stat-value">@completedCount / @entriesToStudy.Count</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Total Time</span>
+                <span class="stat-value">@FormatTime(totalEstimatedTime)</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Remaining</span>
+                <span class="stat-value">@FormatTime(remainingTime)</span>
+            </div>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="loading">
+            <p><em>Loading today's study items...</em></p>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">
+            <strong>Error:</strong> @errorMessage
+        </div>
+    }
+    else if (entriesToStudy.Count == 0)
+    {
+        <div class="empty-state">
+            <h2>No items for today!</h2>
+            <p>Great job! You've completed your study session for today.</p>
+            <a href="/library" class="btn btn-primary">Back to Library</a>
+        </div>
+    }
+    else
+    {
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-bar-main">
+                <div class="progress-fill" style="width: @GetProgressPercentage()%"></div>
+            </div>
+            <div class="progress-text">@completedCount of @entriesToStudy.Count items completed</div>
+        </div>
+
+        <!-- Main Study Area -->
+        <div class="study-area">
+            <!-- Magic rising sparkles from gold divider -->
+            <div class="divider-sparkles" aria-hidden="true">
+                <span class="sparkle"></span>
+                <span class="sparkle"></span>
+                <span class="sparkle"></span>
+                <span class="sparkle"></span>
+                <span class="sparkle"></span>
+                <span class="sparkle"></span>
+                <span class="sparkle"></span>
+                <span class="sparkle"></span>
+                <span class="sparkle"></span>
+            </div>
+
+            <!-- Left Shelf: Items to Review -->
+            <div class="shelf-section review-shelf">
+                <h3 class="shelf-title">To Review</h3>
+                <div class="shelf-items">
+                    @foreach (var entry in GetReviewItems())
+                    {
+                        <div class="shelf-book" 
+                             @onclick="() => SelectEntry(entry)"
+                             class:active="@(currentEntry?.EntryId == entry.EntryId)"
+                             title="@entry.Topic"
+                             @key="entry.EntryId">
+                            <div class="book-spine">
+                                <div class="book-category">@entry.Category</div>
+                                <div class="book-topic">@entry.Topic</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Center: Current Card with Flip Animation -->
+            <div class="center-area">
+                @if (currentEntry != null)
+                {
+                    <div class="card-section">
+                        <div class="flip-card">
+                            <div class="flip-card-inner">
+                                <div class="flip-card-front">
+                                    <div class="content-area">
+                                        <div style="white-space: pre-wrap; line-height: 1.6;">@(currentEntry?.Content ?? "No content")</div>
+                                    </div>
+                                    <!-- Card Footer - Topic and Unit -->
+                        <div class="card-footer">
+                            <div class="card-info">
+                                <h2>@(currentEntry?.Topic ?? "No Topic")</h2>
+                                <p class="card-unit">@(currentEntry?.Unit ?? "No Unit")</p>
+                            </div>
+                            <span class="category-badge">@(currentEntry?.Category ?? "N/A")</span>
+                        </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- Action Buttons -->
+                        <div class="action-buttons">
+                            <button class="btn btn-success btn-lg btn-block" @onclick="MarkAsCompleted">
+                                <span>✓</span> Complete
+                            </button>
+
+                            <button class="btn btn-secondary btn-lg btn-block" @onclick="SkipItem">
+                                Skip
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Timer on Right -->
+                    <div class="timer-section">
+                        <Timer ElapsedTime="@currentEntryTimer" 
+                               EstimatedTime="@(currentEntry?.Estimated ?? TimeSpan.Zero)"
+                               ShowEstimated="true"
+                               OnStartClicked="@StartTimer"
+                               OnPauseClicked="@PauseTimer"
+                               OnResumeClicked="@ResumeTimer"
+                               OnStopClicked="@StopTimer"
+                               OnResetClicked="@ResetTimer"
+                               OnTimerStateChanged="@((state) => OnTimerStateChanged(state))" />
+                    </div>
+                }
+                else
+                {
+                    <div class="no-selection">
+                        <p>Select an item from the shelf to begin studying</p>
+                    </div>
+                }
+            </div>
+
+            <!-- Right Shelf: Completed Items -->
+            <div class="shelf-section completed-shelf">
+                <h3 class="shelf-title">Completed</h3>
+                <div class="shelf-items">
+                    @foreach (var entry in GetCompletedItems())
+                    {
+                        <div class="shelf-book completed" title="@entry.Topic">
+                            <div class="book-spine">
+                                <div class="book-category">@entry.Category</div>
+                                <div class="book-topic">@entry.Topic</div>
+                            </div>
+                            <div class="completion-badge">✓</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Session Footer -->
+        <div class="session-footer">
+            <a href="/library" class="btn btn-secondary">Back to Library</a>
+            <button class="btn btn-danger" @onclick="() => ConfirmEndSession()">End Session</button>
+        </div>
+    }
+</div>

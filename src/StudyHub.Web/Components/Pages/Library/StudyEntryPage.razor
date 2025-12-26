@@ -1,0 +1,93 @@
+@page "/studyentrypage/{Id:int}"
+@rendermode InteractiveServer
+@using StudyHub.Domain.Repetition
+
+@if (currentEntry != null)
+{
+    @if (!isEditMode)
+    {
+        <div class="mb-3">
+            <a href="/library" class="btn btn-secondary me-2">Back to Library</a>
+            <button class="btn btn-primary" @onclick="StartEdit">Edit Entry</button>
+        </div>
+        
+        <h1>@currentEntry.Category :: @currentEntry.Topic :: @currentEntry.Unit</h1>
+        <div>
+            <p><strong>Start Date:</strong> @currentEntry.StartDate.ToShortDateString()</p>
+            <p><strong>Estimated:</strong> @currentEntry.Estimated</p>
+            <p><strong>Actual:</strong> @currentEntry.Actual</p>
+            
+            <div style="margin-top: 20px; padding: 15px; background-color: #f5f5f5; border-radius: 5px;">
+                <h3>Content:</h3>
+                <div style="white-space: pre-wrap; line-height: 1.6; font-size: 1.4em;">@currentEntry.Content</div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <h1>Edit Study Entry</h1>
+        <EditForm Model="currentEntry" OnValidSubmit="HandleUpdate" class="form-inline">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="alert alert-danger" />
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="category" class="form-label">Category</label>
+                    <InputText id="category" @bind-Value="currentEntry.Category" class="form-control" />
+                    <ValidationMessage For="() => currentEntry.Category" />
+                </div>
+                <div class="col-md-6">
+                    <label for="topic" class="form-label">Topic</label>
+                    <InputText id="topic" @bind-Value="currentEntry.Topic" class="form-control" />
+                    <ValidationMessage For="() => currentEntry.Topic" />
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="unit" class="form-label">Unit</label>
+                    <InputText id="unit" @bind-Value="currentEntry.Unit" class="form-control" />
+                    <ValidationMessage For="() => currentEntry.Unit" />
+                </div>
+                <div class="col-md-6">
+                    <label for="startDate" class="form-label">Start Date</label>
+                    <InputDate id="startDate" @bind-Value="currentEntry.StartDate" class="form-control" />
+                    <ValidationMessage For="() => currentEntry.StartDate" />
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="estimated" class="form-label">Estimated Duration (HH:mm:ss)</label>
+                    <InputText id="estimated" @bind-Value="estimatedDuration" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label for="actual" class="form-label">Actual Duration (HH:mm:ss)</label>
+                    <InputText id="actual" @bind-Value="actualDuration" class="form-control" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="content" class="form-label">Content/Notes</label>
+                <InputTextArea id="content" @bind-Value="currentEntry.Content" class="form-control" rows="6"></InputTextArea>
+                <ValidationMessage For="() => currentEntry.Content" />
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success" disabled="@isSavingData">Save Changes</button>
+                <button type="button" class="btn btn-secondary" @onclick="CancelEdit">Cancel</button>
+            </div>
+
+            @if (!string.IsNullOrEmpty(errorMsg))
+            {
+                <div class="alert alert-danger mt-3">@errorMsg</div>
+            }
+        </EditForm>
+    }
+}
+else
+{
+    <p><em>Loading...</em></p>
+}
+
+

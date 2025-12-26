@@ -1,0 +1,61 @@
+﻿@page "/library"
+@rendermode InteractiveServer
+
+@if(!entries.Any())
+{
+    <p><em>Loading...</em></p>
+}
+<h1>Library</h1>
+
+<button class="btn btn-primary mb-3" @onclick="OpenCreateForm">Add New</button>
+
+@if (showCreateForm)
+{
+    <div class="modal d-block" style="background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create New Study Entry</h5>
+                    <button type="button" class="btn-close" @onclick="CloseCreateForm"></button>
+                </div>
+                <div class="modal-body">
+                    <CreateStudyEntryForm OnEntryCreated="OnEntryCreated" OnCancel="CloseCreateForm" />
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Category</th>
+            <th>Topic</th>
+            <th>Unit</th>
+            <th>Start Date</th>
+            <th>Estimated</th>
+            <th>Actual</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (entries != null && entries.Any())
+        {
+            @foreach (var entry in entries)
+            {
+                <tr>
+                    <td>@entry.Category</td>
+                    <td>@entry.Topic</td>
+                    <td>@entry.Unit</td>
+                    <td>@entry.StartDate.ToShortDateString()</td>
+                    <td>@entry.Estimated</td>
+                    <td>@entry.Actual</td>
+                    <td>
+                        <button class="btn btn-primary mb-3" @onclick="() => NavigateToEntry(entry.Id)">View</button>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+

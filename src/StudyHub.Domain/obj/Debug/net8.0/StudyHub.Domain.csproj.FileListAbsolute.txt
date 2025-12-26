@@ -1,0 +1,11 @@
+C:\Work\Git\Min\Reps\StudyHub.Domain\bin\Debug\net8.0\StudyHub.Domain.deps.json
+C:\Work\Git\Min\Reps\StudyHub.Domain\bin\Debug\net8.0\StudyHub.Domain.dll
+C:\Work\Git\Min\Reps\StudyHub.Domain\bin\Debug\net8.0\StudyHub.Domain.pdb
+C:\Work\Git\Min\Reps\StudyHub.Domain\obj\Debug\net8.0\StudyHub.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Work\Git\Min\Reps\StudyHub.Domain\obj\Debug\net8.0\StudyHub.Domain.AssemblyInfoInputs.cache
+C:\Work\Git\Min\Reps\StudyHub.Domain\obj\Debug\net8.0\StudyHub.Domain.AssemblyInfo.cs
+C:\Work\Git\Min\Reps\StudyHub.Domain\obj\Debug\net8.0\StudyHub.Domain.csproj.CoreCompileInputs.cache
+C:\Work\Git\Min\Reps\StudyHub.Domain\obj\Debug\net8.0\StudyHub.Domain.dll
+C:\Work\Git\Min\Reps\StudyHub.Domain\obj\Debug\net8.0\refint\StudyHub.Domain.dll
+C:\Work\Git\Min\Reps\StudyHub.Domain\obj\Debug\net8.0\StudyHub.Domain.pdb
+C:\Work\Git\Min\Reps\StudyHub.Domain\obj\Debug\net8.0\ref\StudyHub.Domain.dll

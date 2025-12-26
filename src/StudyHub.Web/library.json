@@ -1,0 +1,42 @@
+[
+  {
+    "Id": 1,
+    "Category": "AWS",
+    "Topic": "AWS Well Architected Framework",
+    "Unit": "1",
+    "StartDate": "2025-12-08T00:00:00",
+    "Estimated": "00:02:19.4000000",
+    "Actual": "00:02:19.4000000",
+    "Content": "Best practices and strategies to use when designing and operating a cloud workload, and provides links to further implementation details and architectural patterns. AWS WA Tool: is a service in the cloud that provides a consistent process for you to review and measure your architecture using the AWS Well-Architected Framework (at no cost). There are also WA Labs. Is based on six pillars \u2014 operational excellence (support development; run workloads effectively, gain insight into their operations; to continuously improve supporting processes and procedures to deliver business value), security (how to take advantage of cloud technologies to protect data, systems, and assets in a way that can improve your security posture), reliability (ability to have systems that functions as intended and operate and test workloads through total lifecycle), performance efficiency (use resources efficiently, meeting requirements, maintaining efficiency when changes in demand and technology evolves), cost optimization (deliver value at lowest price point), sustainability (improve impact by reducing energy consumption, increasing efficiency)."
+  },
+  {
+    "Id": 2,
+    "Category": "AWS",
+    "Topic": "AWS Well Architected Framework",
+    "Unit": "2",
+    "StartDate": "2025-12-08T00:00:00",
+    "Estimated": "00:02:00",
+    "Actual": "00:02:00",
+    "Content": "Component: code\u002Bconfig\u002Baws resource for delivering a requirement \nworkload: set of components deliver business value (business and technology leaders communicate about it)\narchitecture: components work together in a workload\nMilestones: key changes mark of evolving architecture throughout product lifecycle\ntechnology portfolio - collection of workloads \nlevel of effort: time, effort, complexity a task requires for implementation (size, expertise of team, complexity of workloads, additional context) \n- High -several weeks-\u003E several months, could be broken out into multiple stories, releases, and tasks.\n- Medium - multiple days -\u003E multiple weeks, could be broken out into multiple releases and tasks.\n- Low - multiple hours or multiple days. could be broken out into multiple tasks."
+  },
+  {
+    "Id": 3,
+    "Category": "AWS",
+    "Topic": "Design principles according Well Architected Framework",
+    "Unit": "1",
+    "StartDate": "2025-12-26T00:00:00+02:00",
+    "Estimated": "00:03:00",
+    "Actual": "00:00:00",
+    "Content": "General design principles\n* Stop guessing your capacity needs: use as little, and then scale in and out\n* Test systems at production scale: create it on demand, test and decommission\n* Automate with architectural experimentation in mind: Automation permits avoid the expense of manual effort, track changes, audit impact, revert\n* Consider evolutionary architectures: when you automate and test on demand systems to evolve over time so that businesses can take advantage of innovations as a standard practice.\n* Drive architectures using data: collect data on affect on behavior of architectural decisions, being able to make fact-based decisions on its improvements\n* Improve through game days: schedule game days to simulate events in production\n"
+  },
+  {
+    "Id": 4,
+    "Category": "AWS",
+    "Topic": "AWS Well Architected Framework: Pillars",
+    "Unit": "1",
+    "StartDate": "2025-12-26T00:00:00+02:00",
+    "Estimated": "00:03:00",
+    "Actual": "00:00:00",
+    "Content": "Operational excellence :\n\nThe ability to support development and run workloads effectively, gain insight into their operations, and to continuously improve supporting processes and procedures to deliver business value\n\nSecurity:\nTake advantage of cloud technologies to protect data systems and assets to improve security\n\nReliability:\nability of a workload to perform its intended function correctly and consistently. This includes the ability to operate and test the workload through its total lifecycle\n\nPerformance efficiency:\nThe ability to use computing resources efficiently to meet system requirements, and to maintain that efficiency as demand changes and technologies evolve.\n\nCost optimization:\nThe ability to run systems to deliver business value at the lowest price point.\n\nSustainability:\nThe ability to continually improve sustainability impacts by reducing energy consumption\nand increasing efficiency across all components of a workload by maximizing the benefits\nfrom the provisioned resources and minimizing the total resources required.\n"
+  }
+]
