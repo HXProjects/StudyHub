@@ -19,7 +19,7 @@
             
             <div style="margin-top: 20px; padding: 15px; background-color: #f5f5f5; border-radius: 5px;">
                 <h3>Content:</h3>
-                <div style="white-space: pre-wrap; line-height: 1.6; font-size: 1.4em;">@currentEntry.Content</div>
+                <div style="line-height: 1.6; font-size: 1.4em;">@((MarkupString)(currentEntry.Content ?? "No content"))</div>
             </div>
         </div>
     }
@@ -68,8 +68,8 @@
             </div>
 
             <div class="mb-3">
-                <label for="content" class="form-label">Content/Notes</label>
-                <InputTextArea id="content" @bind-Value="currentEntry.Content" class="form-control" rows="6"></InputTextArea>
+                <label for="content" class="form-label">Content/Notes - Use toolbar to format text</label>
+                <RichTextEditor @bind-Content="currentEntry.Content" />
                 <ValidationMessage For="() => currentEntry.Content" />
             </div>
 

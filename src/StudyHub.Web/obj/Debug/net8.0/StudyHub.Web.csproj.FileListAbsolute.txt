@@ -9,9 +9,9 @@ C:\Work\Git\Min\Reps\StudyHub.Web\bin\Debug\net8.0\StudyHub.Web.deps.json
 C:\Work\Git\Min\Reps\StudyHub.Web\bin\Debug\net8.0\StudyHub.Web.runtimeconfig.json
 C:\Work\Git\Min\Reps\StudyHub.Web\bin\Debug\net8.0\StudyHub.Web.dll
 C:\Work\Git\Min\Reps\StudyHub.Web\bin\Debug\net8.0\StudyHub.Web.pdb
-C:\Work\Git\Min\Reps\StudyHub.Web\bin\Debug\net8.0\LearningHub.Services.dll
 C:\Work\Git\Min\Reps\StudyHub.Web\bin\Debug\net8.0\StudyHub.Domain.dll
-C:\Work\Git\Min\Reps\StudyHub.Web\bin\Debug\net8.0\LearningHub.Services.pdb
+C:\Work\Git\Min\Reps\StudyHub.Web\bin\Debug\net8.0\StudyHub.Services.dll
+C:\Work\Git\Min\Reps\StudyHub.Web\bin\Debug\net8.0\StudyHub.Services.pdb
 C:\Work\Git\Min\Reps\StudyHub.Web\bin\Debug\net8.0\StudyHub.Domain.pdb
 C:\Work\Git\Min\Reps\StudyHub.Web\obj\Debug\net8.0\StudyHub.Web.csproj.AssemblyReference.cache
 C:\Work\Git\Min\Reps\StudyHub.Web\obj\Debug\net8.0\rpswa.dswa.cache.json

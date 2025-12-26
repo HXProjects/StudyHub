@@ -1,0 +1,61 @@
+@implements IAsyncDisposable
+@rendermode InteractiveServer
+
+<div class="rich-text-editor-container">
+    <div @ref="editorElement" class="rich-text-editor"></div>
+</div>
+
+@code {
+    [Parameter]
+    public string Content { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback<string> ContentChanged { get; set; }
+
+    private ElementReference editorElement;
+    private IJSObjectReference? jsModule;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                jsModule = await JS.InvokeAsync<IJSObjectReference>("import", "/js/RichTextEditor.js");
+                await jsModule.InvokeVoidAsync("initializeQuill", editorElement, Content);
+                await jsModule.InvokeAsync<object>("setupQuillChangeHandler", 
+                    DotNetObjectReference.Create(this));
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error initializing Quill: {ex.Message}");
+            }
+        }
+    }
+
+    [JSInvokable]
+    public async Task OnContentChanged(string newContent)
+    {
+        Content = newContent;
+        await ContentChanged.InvokeAsync(newContent);
+    }
+
+    async ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        if (jsModule is not null)
+        {
+            try
+            {
+                await jsModule.InvokeVoidAsync("destroyQuill");
+                await jsModule.DisposeAsync();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error disposing Quill: {ex.Message}");
+            }
+        }
+    }
+
+    [Inject]
+    IJSRuntime JS { get; set; } = null!;
+}

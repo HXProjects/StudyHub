@@ -3,7 +3,7 @@
   "WorkspaceRootPath": "C:\\Work\\Git\\Min\\Reps\\StudyHub.Web\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A58EF64E-9101-4331-B111-AED0666D6794}|..\\LearningHub.Services\\LearningHub.Services.csproj|c:\\work\\git\\min\\reps\\learninghub.services\\libraryservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{A58EF64E-9101-4331-B111-AED0666D6794}|..\\StudyHub.Services\\StudyHub.Services.csproj|c:\\work\\git\\min\\reps\\studyhub.services\\libraryservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{09EC3C9A-34AF-45C9-80B7-101CDBCCE7E6}|StudyHub.Web.csproj|c:\\work\\git\\min\\reps\\studyhub.web\\components\\layout\\navmenu.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
@@ -145,10 +145,10 @@
               "$type": "Document",
               "DocumentIndex": 0,
               "Title": "LibraryService.cs",
-              "DocumentMoniker": "C:\\Work\\Git\\Min\\Reps\\LearningHub.Services\\LibraryService.cs",
-              "RelativeDocumentMoniker": "..\\LearningHub.Services\\LibraryService.cs",
-              "ToolTip": "C:\\Work\\Git\\Min\\Reps\\LearningHub.Services\\LibraryService.cs",
-              "RelativeToolTip": "..\\LearningHub.Services\\LibraryService.cs",
+              "DocumentMoniker": "C:\\Work\\Git\\Min\\Reps\\StudyHub.Services\\LibraryService.cs",
+              "RelativeDocumentMoniker": "..\\StudyHub.Services\\LibraryService.cs",
+              "ToolTip": "C:\\Work\\Git\\Min\\Reps\\StudyHub.Services\\LibraryService.cs",
+              "RelativeToolTip": "..\\StudyHub.Services\\LibraryService.cs",
               "ViewState": "AgIAAAkAAAAAAAAAAAAgwCIAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-12-08T06:38:11.432Z",

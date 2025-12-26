@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\LearningHub.Services\LearningHub.Services.csproj" />
+    <ProjectReference Include="..\StudyHub.Services\StudyHub.Services.csproj" />
     <ProjectReference Include="..\StudyHub.Domain\StudyHub.Domain.csproj" />
   </ItemGroup>
 

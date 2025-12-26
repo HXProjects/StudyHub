@@ -7,7 +7,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudyHub.Web", "StudyHub.We
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudyHub.Domain", "..\StudyHub.Domain\StudyHub.Domain.csproj", "{51CECEAA-684D-47CE-A58E-7BCEE4D00CAC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LearningHub.Services", "..\LearningHub.Services\LearningHub.Services.csproj", "{A58EF64E-9101-4331-B111-AED0666D6794}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudyHub.Services", "..\StudyHub.Services\StudyHub.Services.csproj", "{A58EF64E-9101-4331-B111-AED0666D6794}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

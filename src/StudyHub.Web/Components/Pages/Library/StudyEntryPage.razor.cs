@@ -1,4 +1,4 @@
-using LearningHub.Services;
+using StudyHub.Services;
 using Microsoft.AspNetCore.Components;
 using StudyHub.Domain.Repetition;
 

@@ -1,5 +1,5 @@
 using StudyHub.Web.Components;
-using LearningHub.Services;
+using StudyHub.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 

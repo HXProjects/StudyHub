@@ -44,6 +44,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xMaWJyYXJ5XExpYnJhcnkucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Work/Git/Min/Reps/StudyHub.Web/Components/Pages/Library/RichTextEditor.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xMaWJyYXJ5XFJpY2hUZXh0RWRpdG9yLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Work/Git/Min/Reps/StudyHub.Web/Components/Pages/Library/StudyEntryPage.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xMaWJyYXJ5XFN0dWR5RW50cnlQYWdlLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 

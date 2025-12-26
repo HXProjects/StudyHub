@@ -1,6 +1,6 @@
 @using Microsoft.AspNetCore.Components.Forms
 @using StudyHub.Domain.Repetition
-@using LearningHub.Services
+@using StudyHub.Services
 @using Microsoft.AspNetCore.Components
 
 <EditForm Model="newEntry" OnValidSubmit="HandleSubmit" class="form-inline">
@@ -45,8 +45,8 @@
     </div>
 
     <div class="mb-3">
-        <label for="content" class="form-label">Content/Notes</label>
-        <InputTextArea id="content" @bind-Value="newEntry.Content" class="form-control" rows="6" placeholder="Enter your study notes..."></InputTextArea>
+        <label for="content" class="form-label">Content/Notes - Use toolbar to format text</label>
+        <RichTextEditor @bind-Content="newEntry.Content" />
         <ValidationMessage For="() => newEntry.Content" />
     </div>
 

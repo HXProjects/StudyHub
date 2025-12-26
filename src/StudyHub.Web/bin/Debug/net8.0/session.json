@@ -2,10 +2,10 @@
   {
     "SessionId": 0,
     "EntryId": 1,
-    "RepeatedToday": false,
-    "RepetitionCount": 0,
-    "LastStudiedDate": "2025-12-08T00:00:00",
-    "NextStudyDate": "0001-01-01T00:00:00",
+    "RepeatedToday": true,
+    "RepetitionCount": 1,
+    "LastStudiedDate": "2025-12-26T00:00:00+02:00",
+    "NextStudyDate": "2025-12-28T00:00:00+02:00",
     "StudyEntry": {
       "Id": 0,
       "Category": "",
@@ -16,8 +16,8 @@
       "Actual": "00:00:00",
       "Content": ""
     },
-    "Status": 0,
-    "TimeSpentToday": "00:00:00",
+    "Status": 2,
+    "TimeSpentToday": "00:02:19.4000000",
     "StudyStartedTime": null,
     "Id": 1,
     "Category": "",
@@ -31,10 +31,10 @@
   {
     "SessionId": 0,
     "EntryId": 2,
-    "RepeatedToday": false,
-    "RepetitionCount": 0,
-    "LastStudiedDate": "2025-12-08T00:00:00",
-    "NextStudyDate": "0001-01-01T00:00:00",
+    "RepeatedToday": true,
+    "RepetitionCount": 1,
+    "LastStudiedDate": "2025-12-26T00:00:00+02:00",
+    "NextStudyDate": "2025-12-28T00:00:00+02:00",
     "StudyEntry": {
       "Id": 0,
       "Category": "",
@@ -45,8 +45,8 @@
       "Actual": "00:00:00",
       "Content": ""
     },
-    "Status": 0,
-    "TimeSpentToday": "00:00:00",
+    "Status": 2,
+    "TimeSpentToday": "00:02:00",
     "StudyStartedTime": null,
     "Id": 2,
     "Category": "",

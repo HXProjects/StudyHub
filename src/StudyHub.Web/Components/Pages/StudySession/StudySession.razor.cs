@@ -1,6 +1,6 @@
 
 using Microsoft.AspNetCore.Components;
-using LearningHub.Services;
+using StudyHub.Services;
 
 namespace StudyHub.Web.Components.Pages.StudySession
 {

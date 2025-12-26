@@ -1,0 +1,15 @@
+C:\Work\Git\Min\Reps\StudyHub.Services\bin\Debug\net8.0\StudyHub.Services.deps.json
+C:\Work\Git\Min\Reps\StudyHub.Services\bin\Debug\net8.0\StudyHub.Services.dll
+C:\Work\Git\Min\Reps\StudyHub.Services\bin\Debug\net8.0\StudyHub.Services.pdb
+C:\Work\Git\Min\Reps\StudyHub.Services\bin\Debug\net8.0\StudyHub.Domain.dll
+C:\Work\Git\Min\Reps\StudyHub.Services\bin\Debug\net8.0\StudyHub.Domain.pdb
+C:\Work\Git\Min\Reps\StudyHub.Services\obj\Debug\net8.0\StudyHub.Services.csproj.AssemblyReference.cache
+C:\Work\Git\Min\Reps\StudyHub.Services\obj\Debug\net8.0\StudyHub.Services.GeneratedMSBuildEditorConfig.editorconfig
+C:\Work\Git\Min\Reps\StudyHub.Services\obj\Debug\net8.0\StudyHub.Services.AssemblyInfoInputs.cache
+C:\Work\Git\Min\Reps\StudyHub.Services\obj\Debug\net8.0\StudyHub.Services.AssemblyInfo.cs
+C:\Work\Git\Min\Reps\StudyHub.Services\obj\Debug\net8.0\StudyHub.Services.csproj.CoreCompileInputs.cache
+C:\Work\Git\Min\Reps\StudyHub.Services\obj\Debug\net8.0\StudyHub.7E18ED05.Up2Date
+C:\Work\Git\Min\Reps\StudyHub.Services\obj\Debug\net8.0\StudyHub.Services.dll
+C:\Work\Git\Min\Reps\StudyHub.Services\obj\Debug\net8.0\refint\StudyHub.Services.dll
+C:\Work\Git\Min\Reps\StudyHub.Services\obj\Debug\net8.0\StudyHub.Services.pdb
+C:\Work\Git\Min\Reps\StudyHub.Services\obj\Debug\net8.0\ref\StudyHub.Services.dll

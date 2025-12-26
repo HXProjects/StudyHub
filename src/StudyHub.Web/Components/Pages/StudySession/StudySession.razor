@@ -1,7 +1,7 @@
 @page "/studysession"
 @rendermode InteractiveServer
 @using StudyHub.Domain.Repetition
-@using LearningHub.Services
+@using StudyHub.Services
 @using StudyHub.Web.Components
 
 <!-- Confirmation Modal -->
@@ -54,14 +54,6 @@
             <strong>Error:</strong> @errorMessage
         </div>
     }
-    else if (entriesToStudy.Count == 0)
-    {
-        <div class="empty-state">
-            <h2>No items for today!</h2>
-            <p>Great job! You've completed your study session for today.</p>
-            <a href="/library" class="btn btn-primary">Back to Library</a>
-        </div>
-    }
     else
     {
         <!-- Progress Bar -->
@@ -109,14 +101,14 @@
 
             <!-- Center: Current Card with Flip Animation -->
             <div class="center-area">
-                @if (currentEntry != null)
+                @if (currentEntry != null && GetReviewItems().Count > 0)
                 {
                     <div class="card-section">
                         <div class="flip-card">
                             <div class="flip-card-inner">
                                 <div class="flip-card-front">
                                     <div class="content-area">
-                                        <div style="white-space: pre-wrap; line-height: 1.6;">@(currentEntry?.Content ?? "No content")</div>
+                                        <div style="line-height: 1.6;">@((MarkupString)(currentEntry?.Content ?? "No content"))</div>
                                     </div>
                                     <!-- Card Footer - Topic and Unit -->
                         <div class="card-footer">
