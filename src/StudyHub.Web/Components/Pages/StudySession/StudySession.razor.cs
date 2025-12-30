@@ -1,6 +1,7 @@
 
 using Microsoft.AspNetCore.Components;
 using StudyHub.Services;
+using StudyHub.Domain.Repetition;
 
 namespace StudyHub.Web.Components.Pages.StudySession
 {
@@ -11,15 +12,20 @@ namespace StudyHub.Web.Components.Pages.StudySession
         
         [Inject]
         private TimerService timerService { get; set; } = null!;
+
+        [Inject]
+        private LibraryService libraryService { get; set; } = null!;
         
         private SessionEntry currentEntry = null!;
         private List<SessionEntry> entriesToStudy = new List<SessionEntry>();
+        private List<StudyEntry> allLibraryEntries = new List<StudyEntry>();
         private bool isLoading = true;
         private string? errorMessage;
         private TimeSpan currentEntryTimer = TimeSpan.Zero;
         private int completedCount = 0;
         private TimeSpan totalEstimatedTime = TimeSpan.Zero;
         private TimeSpan remainingTime = TimeSpan.Zero;
+        private bool isLibraryModalVisible = false;
 
         // Modal state for confirming completion
         private bool showCompleteModal = false;
@@ -36,11 +42,30 @@ namespace StudyHub.Web.Components.Pages.StudySession
                 isLoading = true;
                 errorMessage = null;
 
-                sessionService.ResetDailyRepeatFlags();
+                await sessionService.ResetDailyRepeatFlags();
 
+                // Load entries that are due for today
                 var entries = await sessionService.GetEntriesForToday();
-                entriesToStudy = entries.ToList();
+                var allEntries = await sessionService.GetAllSessionEntries();
 
+                // Load all library entries for the preview modal
+                allLibraryEntries = (await libraryService.GetEntries()).ToList();
+
+                // Include completed items from today even if they don't pass the spaced repetition filter
+                var completedToday = allEntries.Where(e => 
+                    e.LastStudiedDate == DateOnly.FromDateTime(DateTime.Today) && e.RepeatedToday
+                ).ToList();
+                
+                var entriesToShow = entries.ToList();
+                foreach (var completed in completedToday)
+                {
+                    if (!entriesToShow.Any(e => e.EntryId == completed.EntryId))
+                    {
+                        entriesToShow.Add(completed);
+                    }
+                }
+
+                entriesToStudy = entriesToShow;
                 totalEstimatedTime = sessionService.GetTotalEstimatedTime(entriesToStudy);
                 UpdateStats();
 
@@ -76,9 +101,8 @@ namespace StudyHub.Web.Components.Pages.StudySession
             try
             {
                 // Update the entry's repetition data
-                entry.LastStudiedDate = System.DateTime.Today;
+                entry.LastStudiedDate = DateOnly.FromDateTime(System.DateTime.Today);
                 entry.RepetitionCount += 1;
-                entry.NextStudyDate = CalculateNextStudyDate(entry);
                 entry.RepeatedToday = true;
                 await sessionService.UpdateEntry(entry);
 
@@ -89,11 +113,6 @@ namespace StudyHub.Web.Components.Pages.StudySession
             }
         }
 
-        private DateTime CalculateNextStudyDate(SessionEntry entry)
-        {
-            // Simple spaced repetition algorithm (can be improved)
-            return DateTime.Today.AddDays(Math.Pow(2, entry.RepetitionCount));
-        }
         private async Task SelectEntry(SessionEntry entry)
         {
             if (entry != null)
@@ -126,13 +145,10 @@ namespace StudyHub.Web.Components.Pages.StudySession
         {
             if (currentEntry == null) return;
 
-            // Mark as completed and update estimated time
             sessionService.MarkAsCompleted(currentEntry, adjustedTime);
-            
-            // Persist changes to session.json
+
             await sessionService.UpdateEntry(currentEntry);
-            
-            // Update library with new estimated time
+
             await sessionService.UpdateEstimatedTime(currentEntry.EntryId, adjustedTime);
             
             // Trigger magic celebration particles
@@ -143,7 +159,6 @@ namespace StudyHub.Web.Components.Pages.StudySession
             
             UpdateStats();
             
-            // Close modal and move to next item
             showCompleteModal = false;
             await MoveToNextItem();
         }
@@ -167,35 +182,55 @@ namespace StudyHub.Web.Components.Pages.StudySession
             await MoveToNextItem();
         }
 
-    private async Task MoveToNextItem()
-    {
-        var nextItem = entriesToStudy.FirstOrDefault(e => e.Status == SessionStatus.NotStarted);
-        if (nextItem != null)
+        private async Task MoveToNextItem()
         {
-            await SelectEntry(nextItem);
+            var nextItem = entriesToStudy.FirstOrDefault(e => e.Status == SessionStatus.NotStarted);
+            if (nextItem != null)
+            {
+                await SelectEntry(nextItem);
+            }
+            else
+            {
+                // No more items to study - game over screen will handle null check
+                await timerService.Reset();
+                currentEntryTimer = TimeSpan.Zero;
+            }
         }
-        else
-        {
-            // No more items to study - game over screen will handle null check
-            await timerService.Reset();
-            currentEntryTimer = TimeSpan.Zero;
-        }
-    }
 
-private void UpdateStats()
-    {
-        completedCount = sessionService.GetCompletedCount(entriesToStudy);
-        remainingTime = sessionService.GetRemainingEstimatedTime(entriesToStudy);
-    }
+        private void UpdateStats()
+        {
+            completedCount = sessionService.GetCompletedCount(entriesToStudy);
+            remainingTime = sessionService.GetRemainingEstimatedTime(entriesToStudy);
+        }
 
     private List<SessionEntry> GetReviewItems()
     {
-        return entriesToStudy.Where(e => e.Status == SessionStatus.NotStarted || e.Status == SessionStatus.ReviewAgain).ToList();
+        return entriesToStudy.Where(e => 
+            (e.Status == SessionStatus.NotStarted || e.Status == SessionStatus.ReviewAgain) 
+            || e.ExtraRepeatCount > 0  // Include items marked for extra repeat
+        ).ToList();
     }
 
     private List<SessionEntry> GetCompletedItems()
     {
-        return entriesToStudy.Where(e => e.Status == SessionStatus.Completed).ToList();
+        var completedItems = entriesToStudy.Where(e => 
+            e.LastStudiedDate == DateOnly.FromDateTime(DateTime.Today) && e.RepeatedToday
+        ).ToList();
+
+        // Ensure StudyEntry references are populated for display
+        foreach (var item in completedItems)
+        {
+            if (item.StudyEntry == null)
+            {
+                var libraryEntry = allLibraryEntries.FirstOrDefault(e => e.Id == item.EntryId);
+                if (libraryEntry != null)
+                {
+                    item.StudyEntry = libraryEntry;
+                }
+            }
+        }
+
+        return completedItems;
     }
 
     private double GetProgressPercentage()
@@ -249,5 +284,101 @@ private void UpdateStats()
     {
         // TODO: Add confirmation dialog if needed
     }
+
+    private async Task OnExtraRepeatToggle((SessionEntry entry, bool isChecked) data)
+    {
+        var (entry, isChecked) = data;
+        
+        try
+        {
+            Console.WriteLine($"[PARENT] OnExtraRepeatToggle called - EntryId: {entry.EntryId}, isChecked: {isChecked}");
+            
+            // Find the actual entry object in our list to ensure we have the right reference
+            var entryToUpdate = entriesToStudy.FirstOrDefault(e => e.EntryId == entry.EntryId);
+            
+            if (entryToUpdate != null)
+            {
+                // Update existing entry
+                entryToUpdate.ExtraRepeatCount = isChecked ? 1 : 0;
+                Console.WriteLine($"[PARENT] Updating existing entry - Id: {entry.EntryId}, ExtraRepeatCount: {entryToUpdate.ExtraRepeatCount}");
+                await sessionService.UpdateEntry(entryToUpdate);
+                Console.WriteLine($"[PARENT] Entry saved to file");
+            }
+            else
+            {
+                // Create new SessionEntry for this library entry if it doesn't exist
+                Console.WriteLine($"[PARENT] Creating new SessionEntry for EntryId: {entry.EntryId}");
+                
+                // Get the actual StudyEntry from library entries
+                var libraryEntry = allLibraryEntries.FirstOrDefault(e => e.Id == entry.EntryId);
+                if (libraryEntry == null)
+                {
+                    Console.WriteLine($"[PARENT] ERROR: Library entry not found for EntryId: {entry.EntryId}");
+                    return;
+                }
+                
+                var newEntry = new SessionEntry
+                {
+                    Id = entriesToStudy.Count > 0 ? entriesToStudy.Max(e => e.Id) + 1 : 1,
+                    EntryId = entry.EntryId,
+                    ExtraRepeatCount = isChecked ? 1 : 0,
+                    Status = SessionStatus.NotStarted,
+                    RepetitionCount = 0,
+                    RepeatedToday = false,
+                    LastStudiedDate = default,
+                    StudyEntry = libraryEntry
+                };
+                
+                entriesToStudy.Add(newEntry);
+                Console.WriteLine($"[PARENT] New SessionEntry created and added to entriesToStudy");
+                await sessionService.UpdateEntry(newEntry);
+                Console.WriteLine($"[PARENT] New entry saved to file");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[PARENT] ERROR in OnExtraRepeatToggle: {ex.Message}");
+        }
     }
-}
+
+    private void ToggleLibraryModal()
+    {
+        isLibraryModalVisible = !isLibraryModalVisible;
+    }
+
+    private async Task CloseLibraryModal()
+    {
+        isLibraryModalVisible = false;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task OnSaveCompleted()
+    {
+        Console.WriteLine($"[PARENT] OnSaveCompleted called - reloading shelf");
+        // Reload entries to get fresh data from file with updated ExtraRepeatCount
+        var entries = await sessionService.GetEntriesForToday();
+        var allEntries = await sessionService.GetAllSessionEntries();
+        
+        // Include completed items from today even if they don't pass the spaced repetition filter
+        var completedToday = allEntries.Where(e => 
+            e.LastStudiedDate == DateOnly.FromDateTime(DateTime.Today) && e.RepeatedToday
+        ).ToList();
+        
+        var entriesToShow = entries.ToList();
+        Console.WriteLine(entriesToShow.Count);
+        foreach (var completed in completedToday)
+        {
+            if (!entriesToShow.Any(e => e.EntryId == completed.EntryId))
+            {
+                entriesToShow.Add(completed);
+            }
+        }
+        
+        entriesToStudy = entriesToShow;
+        Console.WriteLine($"[PARENT] Reloaded {entriesToStudy.Count} entries after save");
+        totalEstimatedTime = sessionService.GetTotalEstimatedTime(entriesToStudy);
+        UpdateStats();
+        await InvokeAsync(StateHasChanged);
+        Console.WriteLine($"[PARENT] Shelf refreshed with newly added items");
+    }
+}}

@@ -1,0 +1,61 @@
+@using StudyHub.Domain.Repetition;
+@using StudyHub.Services;
+@using StudyHub.Web.Components;
+@using StudyHub.Web.Components.Pages.StudySession;
+@using Microsoft.AspNetCore.Components
+
+@{
+    System.Diagnostics.Debug.WriteLine($"LibraryPreviewModal rendering - IsVisible: {IsVisible}, DisplayEntries count: {DisplayEntries?.Count}, SessionEntries count: {SessionEntries?.Count}");
+}
+
+@if (IsVisible)
+{
+    <div class="library-preview-modal" @onclick="OnBackdropClick">
+        <!-- Header -->
+        <div class="modal-toggle" @onclick:stopPropagation="true">
+            <span class="toggle-text">📚 Library Preview - Mark Items for Extra Repeat</span>
+            <div style="display: flex; gap: 10px;">
+                <button @onclick="SaveChanges" @onclick:stopPropagation="true" style="padding: 8px 16px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                    Save
+                </button>
+                <button class="close-btn" @onclick="OnCloseClick" title="Close">✕</button>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="modal-content-preview " @onclick:stopPropagation="true">
+            @if (DisplayEntries != null && DisplayEntries.Count > 0)
+            {
+                <div class="library-grid">
+                    @foreach (var libraryEntry in DisplayEntries)
+                    {
+                        var entryId = libraryEntry.Id;
+                        var isChecked = checkedState.ContainsKey(entryId) && checkedState[entryId];
+
+                        <div class="library-card" @key="entryId">
+                            <div class="card-header">
+                                <input type="checkbox" 
+                                       class="card-checkbox"
+                                       checked="@isChecked"
+                                       @onchange="@((ChangeEventArgs e) => OnCheckboxChange(entryId, (bool)(e.Value ?? false)))"
+                                       @onclick:stopPropagation="true"
+                                       title="Mark for extra repeat today" />
+                                <span class="card-meta">@libraryEntry.Category | @libraryEntry.Topic</span>
+                            </div>
+                            <div class="card-title">@libraryEntry.Unit</div>
+                            <div class="card-preview">
+                                @((MarkupString)TruncateHtml(libraryEntry.Content, 150))
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="no-items">
+                    <p>No library entries available</p>
+                </div>
+            }
+        </div>
+    </div>
+}

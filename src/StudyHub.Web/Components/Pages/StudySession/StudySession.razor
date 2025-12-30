@@ -4,7 +4,7 @@
 @using StudyHub.Services
 @using StudyHub.Web.Components
 
-<!-- Confirmation Modal -->
+
 <ConfirmCompleteModal 
     IsVisible="@showCompleteModal"
     OriginalElapsedTime="@originalElapsedTime"
@@ -13,7 +13,7 @@
     OnCancel="@OnCancelComplete"
     OnAdjustTime="@OnAdjustTime" />
 
-<!-- Magic Completion Celebration Particles -->
+
 <MagicCompletion @ref="magicCompletionComponent" />
 
 <div class="study-session-container">
@@ -88,11 +88,11 @@
                         <div class="shelf-book" 
                              @onclick="() => SelectEntry(entry)"
                              class:active="@(currentEntry?.EntryId == entry.EntryId)"
-                             title="@entry.Topic"
+                             title="@(entry.StudyEntry?.Topic ?? "")"
                              @key="entry.EntryId">
                             <div class="book-spine">
-                                <div class="book-category">@entry.Category</div>
-                                <div class="book-topic">@entry.Topic</div>
+                                <div class="book-category">@(entry.StudyEntry?.Category ?? "")</div>
+                                <div class="book-topic">@(entry.StudyEntry?.Topic ?? "")</div>
                             </div>
                         </div>
                     }
@@ -108,15 +108,15 @@
                             <div class="flip-card-inner">
                                 <div class="flip-card-front">
                                     <div class="content-area">
-                                        <div style="line-height: 1.6;">@((MarkupString)(currentEntry?.Content ?? "No content"))</div>
+                                        <div style="line-height: 1.6;">@((MarkupString)(currentEntry?.StudyEntry?.Content ?? "No content"))</div>
                                     </div>
                                     <!-- Card Footer - Topic and Unit -->
                         <div class="card-footer">
                             <div class="card-info">
-                                <h2>@(currentEntry?.Topic ?? "No Topic")</h2>
-                                <p class="card-unit">@(currentEntry?.Unit ?? "No Unit")</p>
+                                <h2>@(currentEntry?.StudyEntry?.Topic ?? "No Topic")</h2>
+                                <p class="card-unit">@(currentEntry?.StudyEntry?.Unit ?? "No Unit")</p>
                             </div>
-                            <span class="category-badge">@(currentEntry?.Category ?? "N/A")</span>
+                            <span class="category-badge">@(currentEntry?.StudyEntry?.Category ?? "N/A")</span>
                         </div>
                                 </div>
                             </div>
@@ -138,7 +138,7 @@
                     <!-- Timer on Right -->
                     <div class="timer-section">
                         <Timer ElapsedTime="@currentEntryTimer" 
-                               EstimatedTime="@(currentEntry?.Estimated ?? TimeSpan.Zero)"
+                               EstimatedTime="@(currentEntry?.StudyEntry?.Estimated ?? TimeSpan.Zero)"
                                ShowEstimated="true"
                                OnStartClicked="@StartTimer"
                                OnPauseClicked="@PauseTimer"
@@ -162,10 +162,10 @@
                 <div class="shelf-items">
                     @foreach (var entry in GetCompletedItems())
                     {
-                        <div class="shelf-book completed" title="@entry.Topic">
+                        <div class="shelf-book completed" title="@(entry?.StudyEntry?.Topic ?? "")">
                             <div class="book-spine">
-                                <div class="book-category">@entry.Category</div>
-                                <div class="book-topic">@entry.Topic</div>
+                                <div class="book-category">@(entry?.StudyEntry?.Category ?? "")</div>
+                                <div class="book-topic">@(entry?.StudyEntry?.Topic ?? "")</div>
                             </div>
                             <div class="completion-badge">✓</div>
                         </div>
@@ -177,7 +177,17 @@
         <!-- Session Footer -->
         <div class="session-footer">
             <a href="/library" class="btn btn-secondary">Back to Library</a>
+            <button class="btn btn-info" @onclick="ToggleLibraryModal">📚 Library Preview</button>
             <button class="btn btn-danger" @onclick="() => ConfirmEndSession()">End Session</button>
         </div>
     }
 </div>
+
+
+<LibraryPreviewModal 
+    IsVisible="@isLibraryModalVisible"
+    AllLibraryEntries="@allLibraryEntries"
+    SessionEntries="@entriesToStudy"
+    OnExtraRepeatChanged="@OnExtraRepeatToggle"
+    OnSaveCompleted="@OnSaveCompleted"
+    OnClose="@CloseLibraryModal" />

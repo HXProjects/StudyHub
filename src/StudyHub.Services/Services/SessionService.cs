@@ -1,4 +1,3 @@
-using StudyHub.Services;
 using StudyHub.Domain.Repetition;
 
 namespace StudyHub.Services
@@ -17,29 +16,29 @@ namespace StudyHub.Services
         }
 
         /// <summary>
-        /// Resets RepeatedToday flag for entries not studied today
+        /// Resets RepeatedToday flag and status for entries not studied today
         /// Called on app startup to reset daily repetition flags
         /// </summary>
-        public void ResetDailyRepeatFlags()
+        public async Task ResetDailyRepeatFlags()
         {
             if (!File.Exists(_filePath))
             {
                 return;
             }
 
-            var sessions = _fileRepository.LoadEntries<SessionEntry>(_filePath);
-            var today = DateTime.Today;
+            var sessions = await _fileRepository.LoadEntries<SessionEntry>(_filePath);
+            var today = DateOnly.FromDateTime(DateTime.Today);
 
             foreach (var entry in sessions)
             {
-                // If last studied date is not today, reset the RepeatedToday flag
                 if (entry.LastStudiedDate != today)
                 {
                     entry.RepeatedToday = false;
+                    entry.Status = SessionStatus.NotStarted;
                 }
             }
 
-            _fileRepository.SaveEntries(sessions, _filePath);
+            await _fileRepository.SaveEntries(sessions, _filePath);
         }
 
         /// <summary>
@@ -52,24 +51,17 @@ namespace StudyHub.Services
                 return new List<SessionEntry>();
             }
 
-            var sessions = _fileRepository.LoadEntries<SessionEntry>(_filePath);
+            var sessions = await _fileRepository.LoadEntries<SessionEntry>(_filePath);
             var allEntries = await _libraryService.GetEntries();
             var today = DateTime.Today;
-            var sessionsResult = sessions.Where(entry => IsForToday(entry)).ToList();
+            var sessionsResult = sessions.Where(entry => IsForToday(entry, allEntries)).ToList();
             
             sessionsResult.ForEach(entry =>
             {
                 var libraryEntry = allEntries.FirstOrDefault(e => e.Id == entry.EntryId);
                 if (libraryEntry != null)
                 {
-                    // Populate missing values from library entry
-                    entry.Category = libraryEntry.Category;
-                    entry.Topic = libraryEntry.Topic;
-                    entry.Unit = libraryEntry.Unit;
-                    entry.StartDate = libraryEntry.StartDate;
-                    entry.Estimated = libraryEntry.Estimated;
-                    entry.Actual = libraryEntry.Actual;
-                    entry.Content = libraryEntry.Content;
+                    entry.StudyEntry = libraryEntry;
                 }
             });
 
@@ -77,21 +69,65 @@ namespace StudyHub.Services
         }
 
         /// <summary>
-        /// Checks if entry should be studied today based on spaced repetition
+        /// Gets all session entries without spaced repetition filtering
         /// </summary>
-        public bool IsForToday(SessionEntry entry)
+        public async Task<IEnumerable<SessionEntry>> GetAllSessionEntries()
+        {
+            if (!File.Exists(_filePath))
+            {
+                return new List<SessionEntry>();
+            }
+
+            var sessions = await _fileRepository.LoadEntries<SessionEntry>(_filePath);
+            var allEntries = await _libraryService.GetEntries();
+
+            sessions.ForEach(entry =>
+            {
+                var libraryEntry = allEntries.FirstOrDefault(e => e.Id == entry.EntryId);
+                if (libraryEntry != null)
+                {
+                    entry.StudyEntry = libraryEntry;
+                }
+            });
+
+            return sessions;
+        }
+
+        /// <summary>
+        /// Checks if entry should be studied today based on spaced repetition
+        /// Uses days elapsed since StartDate and exponential backoff: 2^RepetitionCount
+        /// RepetitionCount=0 (new material) shows on day 0 (the day it was created)
+        /// </summary>
+        public bool IsForToday(SessionEntry entry, IEnumerable<StudyEntry> allEntries)
         {
             var today = DateTime.Today;
 
-            if (entry.LastStudiedDate.Equals(DateTime.MinValue))
+            if (entry.ExtraRepeatCount > 0 && !entry.RepeatedToday)
             {
-                return entry.StartDate <= today;
+                return true;
             }
 
-            var daysSinceLastStudy = (today - entry.LastStudiedDate).TotalDays;
-            var interval = Math.Pow(2, entry.RepetitionCount);
+            var studyEntry = allEntries.FirstOrDefault(e => e.Id == entry.EntryId);
+            if (studyEntry == null)
+            {
+                return false;
+            }
 
-            return daysSinceLastStudy >= interval;
+            if (entry.RepeatedToday)
+            {
+                return false;
+            }
+
+            var daysSinceStart = (today.Date - studyEntry.StartDate.Date).Days;
+
+            if (daysSinceStart < 0)
+            {
+                return false;
+            }
+
+            var requiredInterval = Math.Pow(2, entry.RepetitionCount);
+
+            return daysSinceStart >= requiredInterval;
         }
 
         /// <summary>
@@ -99,7 +135,8 @@ namespace StudyHub.Services
         /// </summary>
         public TimeSpan GetTotalEstimatedTime(IEnumerable<SessionEntry> entries)
         {
-            return entries.Aggregate(TimeSpan.Zero, (total, entry) => total.Add(entry.Estimated));
+            return entries.Aggregate(TimeSpan.Zero, (total, entry) => 
+                total.Add(entry.StudyEntry?.Estimated ?? TimeSpan.Zero));
         }
 
         /// <summary>
@@ -109,7 +146,8 @@ namespace StudyHub.Services
         {
             var remaining = entries
                 .Where(e => e.Status != SessionStatus.Completed && e.Status != SessionStatus.ReviewAgain)
-                .Aggregate(TimeSpan.Zero, (total, entry) => total.Add(entry.Estimated));
+                .Aggregate(TimeSpan.Zero, (total, entry) => 
+                    total.Add(entry.StudyEntry?.Estimated ?? TimeSpan.Zero));
 
             return remaining;
         }
@@ -129,10 +167,10 @@ namespace StudyHub.Services
         {
             entry.Status = SessionStatus.Completed;
             entry.RepeatedToday = true;
-            entry.LastStudiedDate = DateTime.Today;
+            entry.LastStudiedDate = DateOnly.FromDateTime(DateTime.Today);
             entry.RepetitionCount += 1;
-            entry.NextStudyDate = CalculateNextStudyDate(entry);
             entry.TimeSpentToday = adjustedTime;
+            entry.ExtraRepeatCount = 0;
         }
 
         /// <summary>
@@ -141,15 +179,6 @@ namespace StudyHub.Services
         public void MarkForReview(SessionEntry entry)
         {
             entry.Status = SessionStatus.ReviewAgain;
-        }
-
-        /// <summary>
-        /// Calculates next study date using simple spaced repetition (exponential backoff)
-        /// </summary>
-        private DateTime CalculateNextStudyDate(SessionEntry entry)
-        {
-            var dayMultiplier = Math.Pow(2, entry.RepetitionCount);
-            return DateTime.Today.AddDays(dayMultiplier);
         }
 
         /// <summary>
@@ -169,41 +198,68 @@ namespace StudyHub.Services
         }
 
         /// <summary>
+        /// Calculates the next session entry ID
+        /// </summary>
+        private async Task<int> GetNextSessionId()
+        {
+            var sessions = await _fileRepository.LoadEntries<SessionEntry>(_filePath);
+            return sessions.Count > 0 ? sessions.Max(e => e.Id) + 1 : 1;
+        }
+
+        /// <summary>
+        /// Creates and adds a session entry for a newly created study entry
+        /// Note: StudyEntry is NOT stored in session JSON - it's populated from library on demand
+        /// The library (library.json) is the single source of truth for study content
+        /// </summary>
+        public async Task AddSessionEntryForNewStudyEntry(StudyEntry studyEntry)
+        {
+            var sessionEntry = new SessionEntry
+            {
+                Id = await GetNextSessionId(),
+                EntryId = studyEntry.Id,
+                StudyEntry = null,
+                RepeatedToday = false,
+                RepetitionCount = 0,
+                LastStudiedDate = default,
+                Status = SessionStatus.NotStarted,
+                TimeSpentToday = TimeSpan.Zero,
+                ExtraRepeatCount = 0
+            };
+
+            var sessions = await _fileRepository.LoadEntries<SessionEntry>(_filePath);
+            sessions.Add(sessionEntry);
+            await _fileRepository.SaveEntries(sessions, _filePath);
+        }
+
+        /// <summary>
         /// Updates session entry
         /// </summary>
         public async Task UpdateEntry(SessionEntry updatedEntry)
         {
-            var sessions = _fileRepository.LoadEntries<SessionEntry>(_filePath);
+            var sessions = await _fileRepository.LoadEntries<SessionEntry>(_filePath);
 
-            var existingEntry = sessions.FirstOrDefault(e => e.Id == updatedEntry.Id);
+            var existingEntry = sessions.FirstOrDefault(e => e.EntryId == updatedEntry.EntryId);
 
             if (existingEntry != null)
             {
                 existingEntry.RepeatedToday = updatedEntry.RepeatedToday;
                 existingEntry.RepetitionCount = updatedEntry.RepetitionCount;
                 existingEntry.LastStudiedDate = updatedEntry.LastStudiedDate;
-                existingEntry.NextStudyDate = updatedEntry.NextStudyDate;
                 existingEntry.Status = updatedEntry.Status;
                 existingEntry.TimeSpentToday = updatedEntry.TimeSpentToday;
+                existingEntry.ExtraRepeatCount = updatedEntry.ExtraRepeatCount;
             }
 
-            _fileRepository.SaveEntries(sessions, _filePath);
+            await _fileRepository.SaveEntries(sessions, _filePath);
 
-            // Also update the main library entry
-            // Create a StudyEntry object from the SessionEntry data
-            var libraryEntry = new StudyEntry
+            if (updatedEntry.Status == SessionStatus.Completed || updatedEntry.TimeSpentToday > TimeSpan.Zero)
             {
-                Id = updatedEntry.Id,
-                Category = updatedEntry.Category,
-                Topic = updatedEntry.Topic,
-                Unit = updatedEntry.Unit,
-                StartDate = updatedEntry.StartDate,
-                Estimated = updatedEntry.Estimated,
-                Actual = updatedEntry.TimeSpentToday,
-                Content = updatedEntry.Content
-            };
-            
-            await _libraryService.UpdateEntry(libraryEntry);
+                if (updatedEntry.StudyEntry != null)
+                {
+                    updatedEntry.StudyEntry.Actual = updatedEntry.TimeSpentToday;
+                    await _libraryService.UpdateEntry(updatedEntry.StudyEntry);
+                }
+            }
         }
     }
 }

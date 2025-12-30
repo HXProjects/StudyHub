@@ -19,9 +19,7 @@ namespace StudyHub.Services
             {
                 return new List<StudyEntry>(); 
             }
-            string jsonString = await File.ReadAllTextAsync(_filePath);
-
-            return JsonSerializer.Deserialize<List<StudyEntry>>(jsonString) ?? new List<StudyEntry>();
+            return await _fileRepository.LoadEntries<StudyEntry>(_filePath);
         }
 
         public async Task<StudyEntry> GetEntry(int id)
@@ -30,9 +28,7 @@ namespace StudyHub.Services
             {
                 return new StudyEntry(); 
             }
-            string jsonString = await File.ReadAllTextAsync(_filePath);
-
-            var entries = JsonSerializer.Deserialize<List<StudyEntry>>(jsonString) ?? new List<StudyEntry>();
+            var entries = await _fileRepository.LoadEntries<StudyEntry>(_filePath);
             return entries.FirstOrDefault(e => e.Id == id) ?? new StudyEntry();
         }
         public async Task UpdateEntry(StudyEntry updatedEntry)
@@ -52,7 +48,7 @@ namespace StudyHub.Services
                 existingEntry.Content = updatedEntry.Content;
             }
 
-            _fileRepository.SaveEntries(entries, _filePath);
+            await _fileRepository.SaveEntries(entries, _filePath);
         }
 
         public async Task AddEntry( StudyEntry newEntry)
@@ -64,7 +60,7 @@ namespace StudyHub.Services
 
             entries.Add(newEntry);
 
-            _fileRepository.SaveEntries(entries, _filePath);
+            await _fileRepository.SaveEntries(entries, _filePath);
 
         }
     }

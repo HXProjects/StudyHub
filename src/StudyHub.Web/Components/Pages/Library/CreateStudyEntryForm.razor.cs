@@ -9,6 +9,16 @@ namespace StudyHub.Web.Components.Pages.Library
         [Inject]
         private LibraryService? libraryService { get; set; }
 
+        [Inject]
+        private SessionService? sessionService { get; set; }
+
+// explain why we use Parameter attribute
+// The Parameter attribute is used to define properties that can receive values from a parent component.
+// so in this case we use it to allow the parent component to handle events when a new entry is created or when the form is cancelled.
+// describe what happens when OnEntryCreated is invoked
+// When OnEntryCreated is invoked, it triggers any event handlers that have been attached to this event callback, allowing the parent component to respond to the creation of a new study entry, such as updating a list or closing the form.   
+// when new entry is created i need to add session entry to the study session
+
         [Parameter]
         public EventCallback OnEntryCreated { get; set; }
 
@@ -29,7 +39,8 @@ namespace StudyHub.Web.Components.Pages.Library
                 Category = "",
                 Topic = "",
                 Unit = "",
-                Content = ""
+                Content = "",
+                Estimated = TimeSpan.FromMinutes(3),
             };
         }
 
@@ -63,6 +74,13 @@ namespace StudyHub.Web.Components.Pages.Library
                 if (libraryService != null)
                 {
                     await libraryService.AddEntry(newEntry);
+                    
+                    // Add session entry for tracking
+                    if (sessionService != null)
+                    {
+                        await sessionService.AddSessionEntryForNewStudyEntry(newEntry);
+                    }
+                    
                     await OnEntryCreated.InvokeAsync();
                 }
             }
